@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Army Public School X Adobe Express for Education</title>
+  <meta name="description" content="Empowering the Army Public School community with next-gen digital creativity.">
+  <meta name="application-name" content="Army Public School X Adobe Express for Education">
+  <meta name="apple-mobile-web-app-title" content="APS X Express">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#14284B">
+  <meta name="color-scheme" content="light">
+
+  <!-- Open Graph / Social (re-synced from config.js at runtime) -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Army Public School X Adobe Express for Education">
+  <meta property="og:site_name" content="Army Public School X Adobe Express for Education">
+  <meta property="og:description" content="Empowering the Army Public School community with next-gen digital creativity.">
+  <meta property="og:image" content="assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_IN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Army Public School X Adobe Express for Education">
+  <meta name="twitter:description" content="Empowering the Army Public School community with next-gen digital creativity.">
+  <meta name="twitter:image" content="assets/img/og-image.jpg">
+
+  <!-- Icons & PWA -->
+  <link id="app-favicon" rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link id="app-apple-icon" rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <!-- Fonts: Poppins (headings) + Inter (body), with system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="preload" as="image" href="assets/banners/hero-1.jpg" imagesrcset="assets/banners/hero-1-sm.jpg 860w, assets/banners/hero-1.jpg 1344w" imagesizes="100vw">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Central configuration (edit this file to re-brand / clone the portal) -->
+  <script src="config.js"></script>
+
+  <!-- Google Analytics 4: driven by APP_CONFIG.analytics.ga4MeasurementId -->
+  <script>
+    (function () {
+      var id = (window.APP_CONFIG && window.APP_CONFIG.analytics && window.APP_CONFIG.analytics.ga4MeasurementId) || '';
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      if (!/^G-[A-Z0-9]+$/i.test(id)) return;
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+      document.head.appendChild(s);
+      window.gtag('js', new Date());
+      window.gtag('config', id, {
+        send_page_view: false,           // page views are sent by the router
+        allow_google_signals: false,     // privacy-first for K-12 audiences
+        allow_ad_personalization_signals: false,
+        anonymize_ip: true,
+        transport_type: 'beacon'
+      });
+      window.__GA4_ID__ = id;
+    })();
+  </script>
+
+  <script src="js/core.js" defer></script>
+  <script src="js/art.js" defer></script>
+  <script src="js/components.js" defer></script>
+  <script src="js/certificate.js" defer></script>
+  <script src="js/views.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div class="site-backdrop" aria-hidden="true"></div>
+  <a href="#main-content" class="skip-link" id="skip-link">Skip to main content</a>
+
+  <!-- Loader -->
+  <div id="app-loader" class="app-loader" role="status" aria-live="polite">
+    <div class="loader-emblem" aria-hidden="true">
+      <img src="assets/img/emblem.svg" alt="" width="84" height="104">
+      <span class="loader-ring"></span>
+    </div>
+    <p class="loader-text">Loading Army Public School X Adobe Express…</p>
+    <div class="loader-bar" aria-hidden="true"><span></span></div>
+  </div>
+
+  <div id="app-shell" class="app-shell">
+    <header id="header-root"></header>
+    <main id="main-content" class="app-main" tabindex="-1">
+      <div id="view-root" class="view-root" aria-live="off"></div>
+    </main>
+    <footer id="footer-root"></footer>
+  </div>
+
+  <div id="overlay-root"></div>
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+  <div id="route-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <style>.app-loader{display:none!important}</style>
+    <div class="noscript">
+      <img src="assets/img/emblem.svg" alt="Army Public School emblem" width="72" height="90">
+      <h1>Army Public School X Adobe Express for Education</h1>
+      <p>This portal requires JavaScript to run.</p>
+      <p class="noscript-sub">Please enable JavaScript in your browser settings and reload the page.</p>
+    </div>
+  </noscript>
+</body>
+</html>
