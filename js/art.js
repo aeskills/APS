@@ -332,7 +332,7 @@
 
     medal: function () {
       return (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="DCAIS Certificate gold seal">' +
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="Participation Certificate gold seal">' +
           '<defs>' +
             '<linearGradient id="mdG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6DC82"/><stop offset="1" stop-color="#B88E1A"/></linearGradient>' +
           '</defs>' +
@@ -341,7 +341,7 @@
           '<circle cx="80" cy="68" r="54" fill="url(#mdG)"/>' +
           '<circle cx="80" cy="68" r="45" fill="#14284B" stroke="#F6DC82" stroke-width="2.5"/>' +
           '<polygon points="80,34 86.5,51 105,52 90.5,63 95.5,80.5 80,70.5 64.5,80.5 69.5,63 55,52 73.5,51" fill="url(#mdG)"/>' +
-          '<text x="80" y="99" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="13" font-weight="800" letter-spacing="1.6" fill="#F6DC82">DCAIS</text>' +
+          '<text x="80" y="99" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="13" font-weight="800" letter-spacing="1.8" fill="#F6DC82">APS</text>' +
         '</svg>'
       );
     }

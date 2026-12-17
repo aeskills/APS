@@ -1,5 +1,5 @@
 /* ==========================================================================
-   certificate.js : Canvas DCAIS Certificate Generator (PNG + native PDF)
+   certificate.js : Canvas Participation Certificate Generator (PNG + native PDF)
    Zero external dependencies. Draws in the APS palette (navy, olive, gold).
    ========================================================================== */
 (function () {
@@ -136,7 +136,7 @@
   function makeCertId(code) {
     var yr = new Date().getFullYear();
     var rand = Math.random().toString(36).slice(2, 7).toUpperCase();
-    return ((C.school && C.school.shortName) || 'APS') + '-' + (code || 'DCAIS') + '-' + yr + '-' + rand;
+    return ((C.school && C.school.shortName) || 'APS') + '-' + (code || 'PART') + '-' + yr + '-' + rand;
   }
 
   /**
@@ -156,7 +156,7 @@
     };
 
     var W = 1600, H = 1131;
-    var certId = info.certId || makeCertId(certCfg.code || 'DCAIS');
+    var certId = info.certId || makeCertId(certCfg.code || 'PART');
     var issueDate = info.date || APS.formatDate(new Date());
     var logoSrc = C.logo && C.logo.src;
 
@@ -234,8 +234,8 @@
       ctx.font = '700 24px Poppins, "Segoe UI", Arial, sans-serif';
       ctx.fillText((school.appName || 'ARMY PUBLIC SCHOOL X ADOBE EXPRESS FOR EDUCATION').toUpperCase(), W / 2, 248);
 
-      /* DCAIS Pill */
-      var pillText = (certCfg.code || 'DCAIS') + '  —  ' + (certCfg.fullName || 'Digital Creativity & AI Skills').toUpperCase();
+      /* Programme Pill */
+      var pillText = (certCfg.fullName || 'Student Digital Creativity Activities').toUpperCase();
       ctx.font = '700 18px Poppins, "Segoe UI", Arial, sans-serif';
       var pillW = Math.min(760, ctx.measureText(pillText).width + 64);
       roundRect(ctx, (W - pillW) / 2, 268, pillW, 40, 20);
@@ -247,7 +247,7 @@
       /* Main title */
       ctx.fillStyle = colors.navy;
       ctx.font = '700 66px Georgia, "Times New Roman", serif';
-      ctx.fillText(certCfg.title || 'Certificate of Completion', W / 2, 392);
+      ctx.fillText(certCfg.title || 'Certificate of Participation', W / 2, 392);
 
       /* Decorative divider under title */
       ctx.strokeStyle = colors.gold;
@@ -289,10 +289,10 @@
       ctx.font = '600 24px Poppins, "Segoe UI", Arial, sans-serif';
       ctx.fillText(affiliation, W / 2, 602);
 
-      /* 6. Completion statement */
+      /* 6. Participation statement */
       ctx.fillStyle = '#2B3445';
       ctx.font = '400 21px Inter, "Segoe UI", Arial, sans-serif';
-      var stmtLines = wrapLines(ctx, certCfg.statement || 'has successfully completed all three Adobe Express for Education creative activities.', 1140);
+      var stmtLines = wrapLines(ctx, certCfg.statement || 'has enthusiastically participated in the Army Public School X Adobe Express for Education creative activities.', 1140);
       var stmtY = 656;
       stmtLines.slice(0, 4).forEach(function (line, idx) {
         ctx.fillText(line, W / 2, stmtY + idx * 32);
@@ -357,7 +357,7 @@
       ctx.fillStyle = '#F6DC82'; ctx.fill();
       ctx.fillStyle = '#F6DC82';
       ctx.font = '700 13px Poppins, Arial, sans-serif';
-      ctx.fillText(certCfg.code || 'DCAIS', W / 2, sealY + 26);
+      ctx.fillText(certCfg.sealText || school.shortName || 'APS', W / 2, sealY + 26);
       ctx.restore();
 
       /* Date & Cert ID below seal */
@@ -372,7 +372,7 @@
       ctx.fillText(motto + '     |     POWERED BY ADOBE EXPRESS FOR EDUCATION', W / 2, 1034);
 
       var safeSlug = studentName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'student';
-      var baseName = ((school.shortName || 'APS') + '-' + (certCfg.code || 'DCAIS') + '-Certificate-' + safeSlug).replace(/\s+/g, '-');
+      var baseName = ((school.shortName || 'APS') + '-Participation-Certificate-' + safeSlug).replace(/\s+/g, '-');
 
       return {
         canvas: canvas,
@@ -397,7 +397,7 @@
 
   function downloadCertificatePNG(cert) {
     if (!cert || !cert.dataUrl) return;
-    triggerDownload(cert.dataUrl, cert.filename || 'APS-DCAIS-Certificate.png', false);
+    triggerDownload(cert.dataUrl, cert.filename || 'APS-Participation-Certificate.png', false);
   }
 
   /**
@@ -460,7 +460,7 @@
     var h = (cert.canvas && cert.canvas.height) || 1131;
     var blob = jpegToPdfBlob(cert.jpegDataUrl, w, h);
     var url = URL.createObjectURL(blob);
-    triggerDownload(url, cert.pdfFilename || 'APS-DCAIS-Certificate.pdf', true);
+    triggerDownload(url, cert.pdfFilename || 'APS-Participation-Certificate.pdf', true);
   }
 
   APS.generateCertificate = generateCertificate;

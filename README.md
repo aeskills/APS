@@ -22,7 +22,7 @@ APS/
 │   ├── core.js                 # DOM helper, SVG icons, modal, toast, CSV/JSON loader, GA4
 │   ├── art.js                  # Inline SVG APS crest emblem + card & badge illustrations
 │   ├── components.js           # Navbar, Footer, HeroCarousel, VideoCard, CredentialLookup
-│   ├── certificate.js          # Canvas DCAIS certificate generator (PNG + native A4 PDF)
+│   ├── certificate.js          # Canvas Participation Certificate generator (PNG + native A4 PDF)
 │   ├── views.js                # Home, Student Login/Activities/App, Educator Login/CPD/App
 │   └── app.js                  # Theme/meta sync, hash router, reveal observer, loader
 ├── assets/
@@ -44,7 +44,7 @@ Open **`config.js`** and edit `window.APP_CONFIG`:
 - **Branding & Theme**: Update `school.name`, `school.shortName`, `school.appName`, `school.tagline`, `school.supportEmail`, and `theme` (`olive`, `navy`, `gold`, `background`, `surface`, `text`).
 - **Official Logo**: Drop your official logo PNG/SVG in `assets/img/` and set `logo.src: 'assets/img/your-logo.png'`. Leave `logo.src: ''` to use the built-in crest-style inline SVG emblem.
 - **Schools List**: Edit the `schools` array (`{ id, name, city }`). Make sure each school's `id` matches the `school_code` column in your Google Sheet.
-- **Certificate (DCAIS)**: Configure `certificate.code`, `certificate.fullName`, `certificate.validFrom`, `certificate.validTo` (`YYYY-MM-DD`), `certificate.statement`, and `certificate.signatories`.
+- **Certificate (Participation)**: Configure `certificate.code`, `certificate.fullName`, `certificate.validFrom`, `certificate.validTo` (`YYYY-MM-DD`), `certificate.statement`, and `certificate.signatories`.
 - **External Portals**: Adjust `links.aimPortal`, `links.cpdTemplate`, `links.cpdCertificatePortal`, `links.adobeExpress`, and app store URLs.
 - **Google Analytics 4**: Set `analytics.ga4MeasurementId` to your Measurement ID (e.g. `'G-XXXXXXXXXX'`). Custom events tracked automatically:
   - `page_view` (every hash route)
@@ -93,7 +93,7 @@ Both **"Get Your Student Credentials"** (`#/student/login`) and **"Get Your Teac
 
 ## 3. Connecting Student Activity Submissions (Apps Script)
 
-1. Create a Google Sheet to store DCAIS submissions.
+1. Sign in to the Google account that should own the data, and create a new Google Sheet.
 2. Open **Extensions → Apps Script**.
 3. Replace the default code with the contents of **`apps-script/Code.gs`**.
 4. Click **Deploy → New deployment → Web app**:
@@ -102,7 +102,19 @@ Both **"Get Your Student Credentials"** (`#/student/login`) and **"Get Your Teac
 5. Authorize the script when prompted and copy the **Web app URL** (ending in `/exec`).
 6. Paste that URL into `config.js` → `data.submissionWebAppUrl`.
 
-When students submit valid Adobe Express links, the portal posts their details to your sheet and immediately generates their downloadable **DCAIS Certificate** (both **PNG** and **A4 Landscape PDF**).
+On the first submission the script creates a `Submissions` tab with these columns:
+
+| A | B | C | D | E | F | G | H | I | J |
+|---|---|---|---|---|---|---|---|---|---|
+| Timestamp (IST) | Student Name | School | Class | Section *(optional)* | Activity 1 link | Activity 2 link | Activity 3 link | Consent | Certificate ID |
+
+Rules enforced in both the browser and the script:
+- Name, School, Class, consent and all 3 links are required; **Section is optional**.
+- Each link must start with `https://go.adobe.com/`, `https://new.express.adobe.com/` or `https://express.adobe.com/`.
+
+When students submit valid links, the portal saves the row and generates their downloadable **Participation Certificate** (**PNG** and **A4 Landscape PDF**). Run `testWrite()` once from the Apps Script editor to confirm the sheet and permissions.
+
+> After changing the script, use **Deploy → Manage deployments → Edit → New version** so the `/exec` URL serves the latest code.
 
 ---
 

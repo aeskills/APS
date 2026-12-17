@@ -133,9 +133,10 @@
     var expressUrl = (C.links && C.links.adobeExpress) || 'https://new.express.adobe.com/';
     var aimUrl = (C.links && C.links.aimPortal) || 'https://aeskills.github.io/AIM/';
     var certCfg = C.certificate || {};
-    var certCode = certCfg.code || 'DCAIS';
+    var certCode = certCfg.code || 'PART';
+    var certBadgeLabel = certCfg.badgeLabel || 'Participation Certificate';
 
-    var storageKey = 'aps_dcais_program_v2';
+    var storageKey = 'aps_participation_program_v1';
     var saved = APS.store.get(storageKey, {}) || {};
     var state = {
       studentName: saved.studentName || '',
@@ -153,7 +154,7 @@
       h('span', { class: 'eyebrow' }, prog.badge || '🎓 Student Activities'),
       h('h2', { id: 'student-activities-heading', class: 'section-title activities-program-title' },
         (prog.title || 'Earn Your') + ' ',
-        h('span', { class: 'title-accent' }, prog.titleAccent || (certCode + ' Certificate'))),
+        h('span', { class: 'title-accent' }, prog.titleAccent || 'Participation Certificate')),
       h('p', { class: 'section-lead' }, prog.description || ''),
       prog.statusPill
         ? h('div', { class: 'activities-status-pill' },
@@ -207,7 +208,7 @@
         h('div', null,
           h('h3', { id: 'dcais-details-heading', class: 'details-card-title' },
             APS.withGoldX(prog.detailsHeading || 'Army Public School X Adobe Express for Education — Student Details')),
-          h('p', { class: 'details-card-sub' }, prog.detailsSub || 'Enter your details carefully — your name and school will be printed on your completion certificate.'))),
+          h('p', { class: 'details-card-sub' }, prog.detailsSub || 'Please enter your details carefully — your name and school will appear on your participation certificate.'))),
       h('div', { class: 'details-grid' },
         h('div', { class: 'field' },
           h('label', { for: 'dcais-student-name' }, 'Name of the Student', h('span', { class: 'req' }, '*')),
@@ -219,11 +220,11 @@
           h('label', { for: 'dcais-grade' }, prog.gradeLabel || 'Class', h('span', { class: 'req' }, '*')),
           gradeSelect),
         h('div', { class: 'field' },
-          h('label', { for: 'dcais-section' }, 'Section'),
+          h('label', { for: 'dcais-section' }, prog.sectionLabel || 'Section (Optional)'),
           sectionInput)),
       h('label', { class: 'consent', for: 'dcais-consent', style: { marginTop: '1rem' } },
         consentCheck,
-        h('span', null, prog.consentLabel || 'I agree that my name will be used for my completion certificate.', h('span', { class: 'req' }, '*'))),
+        h('span', null, prog.consentLabel || 'I agree that my name will be used for my participation certificate.', h('span', { class: 'req' }, '*'))),
       detailsError);
 
     /* 3. Activity 1, 2, 3 Cards + Get Certificate footer bar */
@@ -384,7 +385,7 @@
           submitBtn.className = 'btn btn-primary activity-submit-btn';
           submitBtn.replaceChildren('Submit');
         } else {
-          feedbackEl.replaceChildren(APS.icon('info', 14), h('span', null, 'Accepted links: new.express.adobe.com, express.adobe.com, adobe.ly, or go.adobe.com'));
+          feedbackEl.replaceChildren(APS.icon('info', 14), h('span', null, 'Accepted links: https://go.adobe.com/..., https://new.express.adobe.com/..., or https://express.adobe.com/...'));
           submitBtn.className = 'btn btn-primary activity-submit-btn';
           submitBtn.replaceChildren('Submit');
         }
@@ -506,36 +507,52 @@
 
     updateProgress();
 
-    /* 4. Get Certificate Click Handler */
+    /* 4. Get Certificate Click Handler — validates ALL required fields + 3 strict links */
     getCertBtn.addEventListener('click', function () {
       clearDetailsErr();
       var missing = [];
-      if (!state.studentName.trim()) { nameInput.setAttribute('aria-invalid', 'true'); missing.push('Name of the Student'); }
-      if (!state.schoolName.trim()) { schoolInput.setAttribute('aria-invalid', 'true'); missing.push('Name of the School'); }
-      if (!state.grade) { gradeSelect.setAttribute('aria-invalid', 'true'); missing.push('Grade / Class'); }
-      if (!state.consent) { missing.push('certificate consent checkbox'); }
+      var firstDetailEl = null;
+      if (!state.studentName.trim()) {
+        nameInput.setAttribute('aria-invalid', 'true');
+        missing.push('Name of the Student');
+        if (!firstDetailEl) firstDetailEl = nameInput;
+      }
+      if (!state.schoolName.trim()) {
+        schoolInput.setAttribute('aria-invalid', 'true');
+        missing.push('Name of the School');
+        if (!firstDetailEl) firstDetailEl = schoolInput;
+      }
+      if (!state.grade) {
+        gradeSelect.setAttribute('aria-invalid', 'true');
+        missing.push('Class');
+        if (!firstDetailEl) firstDetailEl = gradeSelect;
+      }
+      if (!state.consent) {
+        missing.push('certificate consent checkbox');
+        if (!firstDetailEl) firstDetailEl = consentCheck;
+      }
 
       if (missing.length) {
         detailsError.style.display = 'flex';
-        detailsError.replaceChildren(APS.icon('alert', 18), h('span', null, 'Please complete your Student Details first: ' + missing.join(', ') + '.'));
+        detailsError.replaceChildren(APS.icon('alert', 18), h('span', null, 'Please complete your Student Details first: ' + missing.join(', ') + '. (Section is optional.)'));
         detailsCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (firstDetailEl && firstDetailEl.focus) firstDetailEl.focus({ preventScroll: true });
         APS.toast('Please complete your Student Details first.', { type: 'err' });
         return;
       }
 
+      /* Re-validate all 3 activity links strictly (go.adobe.com, new.express.adobe.com, express.adobe.com) */
       var firstBad = null;
       activities.forEach(function (act) {
-        if (!state.submitted[act.id]) {
-          var ctrl = controllers[act.id];
-          var res = ctrl.validateAndSubmit(true);
-          if (!res.valid && !firstBad) firstBad = ctrl;
-        }
+        var ctrl = controllers[act.id];
+        var res = ctrl.validateAndSubmit(true);
+        if (!res.valid && !firstBad) firstBad = ctrl;
       });
 
       if (firstBad) {
         firstBad.input.scrollIntoView({ behavior: 'smooth', block: 'center' });
         firstBad.input.focus({ preventScroll: true });
-        APS.toast('Please submit valid Adobe Express links for all 3 activities.', { type: 'err' });
+        APS.toast('All 3 links must start with https://go.adobe.com/, https://new.express.adobe.com/, or https://express.adobe.com/', { type: 'err', duration: 3800 });
         return;
       }
 
@@ -548,61 +565,69 @@
       };
 
       getCertBtn.disabled = true;
-      getCertBtn.replaceChildren(h('span', { class: 'spinner', 'aria-hidden': 'true' }), h('span', null, 'Generating…'));
+      getCertBtn.replaceChildren(h('span', { class: 'spinner', 'aria-hidden': 'true' }), h('span', null, 'Saving & Generating…'));
 
       APS.generateCertificate(info).then(function (cert) {
         var webAppUrl = C.data && C.data.submissionWebAppUrl;
-        if (webAppUrl) {
-          fetch(webAppUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              timestamp: new Date().toISOString(),
-              certificateId: cert.certId,
-              certificateCode: certCode,
-              studentName: info.studentName,
-              school: info.schoolName,
-              class: info.cls,
-              section: info.section,
-              comicStripLink: state.submitted['comic-strip'] || '',
-              generatedImageLink: state.submitted['generate-image'] || '',
-              animatedCharacterLink: state.submitted['animate-character'] || '',
-              consent: true
-            })
-          }).catch(function () { /* non-blocking */ });
-        }
+        var payload = {
+          certificateId: cert.certId,
+          studentName: info.studentName,
+          school: info.schoolName,
+          class: info.cls,
+          section: info.section,
+          comicStripLink: state.submitted['comic-strip'] || '',
+          generatedImageLink: state.submitted['generate-image'] || '',
+          animatedCharacterLink: state.submitted['animate-character'] || '',
+          consent: true
+        };
 
-        APS.track('activity_submission', { school: info.schoolName, student_class: info.cls, cert_code: certCode });
+        var sheetPromise = webAppUrl
+          ? fetch(webAppUrl, {
+              method: 'POST',
+              redirect: 'follow',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify(payload)
+            }).then(function (r) { return r.ok; }).catch(function () { return false; })
+          : Promise.resolve(false);
 
-        APS.openModal({
-          eyebrow: '🏆 ' + certCode + ' Certificate',
-          title: 'Your ' + certCode + ' Completion Certificate',
-          size: 'lg',
-          content: [
-            h('div', { class: 'cert-preview' },
-              h('img', { src: cert.dataUrl, alt: certCode + ' Completion Certificate for ' + info.studentName })),
-            h('p', { style: { marginTop: '.85rem', marginBottom: 0, fontSize: '.9rem', color: 'var(--aps-text-muted)' } },
-              'Issued to ', h('strong', null, info.studentName),
-              ' (' + info.schoolName + ' · ' + info.cls + (info.section ? ' - ' + info.section : '') + ') · ID: ',
-              h('code', null, cert.certId)),
-            h('div', { class: 'cert-actions' },
-              h('button', {
-                type: 'button', class: 'btn btn-olive',
-                onClick: function () {
-                  APS.downloadCertificatePNG(cert);
-                  APS.track('certificate_download', { format: 'png' });
-                  APS.toast('Certificate PNG downloaded!', { type: 'ok' });
-                }
-              }, APS.icon('download', 17), 'Download Certificate (PNG)'),
-              h('button', {
-                type: 'button', class: 'btn btn-gold',
-                onClick: function () {
-                  APS.downloadCertificatePDF(cert);
-                  APS.track('certificate_download', { format: 'pdf' });
-                  APS.toast('Certificate PDF downloaded!', { type: 'ok' });
-                }
-              }, APS.icon('file-text', 17), 'Download PDF'))
-          ]
+        return sheetPromise.then(function (savedToSheet) {
+          APS.track('activity_submission', {
+            school: info.schoolName,
+            student_class: info.cls,
+            cert_type: 'participation',
+            sheet_logged: savedToSheet
+          });
+
+          APS.openModal({
+            eyebrow: '🏆 ' + certBadgeLabel,
+            title: 'Your ' + certBadgeLabel,
+            size: 'lg',
+            content: [
+              h('div', { class: 'cert-preview' },
+                h('img', { src: cert.dataUrl, alt: 'Participation Certificate for ' + info.studentName })),
+              h('p', { style: { marginTop: '.85rem', marginBottom: 0, fontSize: '.9rem', color: 'var(--aps-text-muted)' } },
+                'Issued to ', h('strong', null, info.studentName),
+                ' (' + info.schoolName + ' · ' + info.cls + (info.section ? ' - ' + info.section : '') + ') · ID: ',
+                h('code', null, cert.certId)),
+              h('div', { class: 'cert-actions' },
+                h('button', {
+                  type: 'button', class: 'btn btn-olive',
+                  onClick: function () {
+                    APS.downloadCertificatePNG(cert);
+                    APS.track('certificate_download', { format: 'png' });
+                    APS.toast('Participation Certificate PNG downloaded!', { type: 'ok' });
+                  }
+                }, APS.icon('download', 17), 'Download Certificate (PNG)'),
+                h('button', {
+                  type: 'button', class: 'btn btn-gold',
+                  onClick: function () {
+                    APS.downloadCertificatePDF(cert);
+                    APS.track('certificate_download', { format: 'pdf' });
+                    APS.toast('Participation Certificate PDF downloaded!', { type: 'ok' });
+                  }
+                }, APS.icon('file-text', 17), 'Download PDF'))
+            ]
+          });
         });
       }).finally(function () {
         getCertBtn.disabled = false;

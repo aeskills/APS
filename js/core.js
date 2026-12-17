@@ -354,21 +354,44 @@
   }
   function routeHref(route) { return '#' + (route || '/'); }
 
-  /** Validate an Adobe Express share link. Returns { valid, url, error }. */
+  /**
+   * Strictly validate an Adobe Express share link.
+   * Only accepts links starting with:
+   *   - https://go.adobe.com/...
+   *   - https://new.express.adobe.com/...
+   *   - https://express.adobe.com/...
+   * Returns { valid, url, error }.
+   */
   function validateExpressLink(raw) {
     var v = String(raw || '').trim();
     if (!v) return { valid: false, error: 'Please paste your Adobe Express link.' };
-    if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
+    if (!/^https:\/\//i.test(v)) {
+      return {
+        valid: false,
+        error: 'Link must start with https://go.adobe.com/, https://new.express.adobe.com/, or https://express.adobe.com/'
+      };
+    }
     var u;
-    try { u = new URL(v); } catch (e) { return { valid: false, error: 'This does not look like a web link. Copy it from Adobe Express > Share > Copy link.' }; }
+    try { u = new URL(v); } catch (e) {
+      return {
+        valid: false,
+        error: 'Invalid link. Use a link starting with https://go.adobe.com/, https://new.express.adobe.com/, or https://express.adobe.com/'
+      };
+    }
     var host = u.hostname.toLowerCase();
-    var ok = /(^|\.)express\.adobe\.com$/.test(host) ||
-      host === 'adobe.ly' || host === 'go.adobe.com' ||
-      /(^|\.)adobesparkpost\.app\.link$/.test(host) ||
-      ((host === 'adobe.com' || host === 'www.adobe.com') && /^\/express/i.test(u.pathname));
-    if (!ok) return { valid: false, error: 'Please use a link from Adobe Express (for example https://new.express.adobe.com/...).' };
-    if (u.protocol !== 'https:') return { valid: false, error: 'The link must start with https://' };
-    if ((u.pathname === '/' || u.pathname === '') && !u.search) return { valid: false, error: 'That is the Adobe Express home page. Please paste the share link of your project.' };
+    var allowed = host === 'go.adobe.com' || host === 'new.express.adobe.com' || host === 'express.adobe.com';
+    if (u.protocol !== 'https:' || !allowed) {
+      return {
+        valid: false,
+        error: 'Only links starting with https://go.adobe.com/, https://new.express.adobe.com/, or https://express.adobe.com/ are accepted.'
+      };
+    }
+    if ((!u.pathname || u.pathname === '/') && !u.search) {
+      return {
+        valid: false,
+        error: 'That is the homepage. Please paste the share link of your Adobe Express project.'
+      };
+    }
     return { valid: true, url: u.href };
   }
 

@@ -147,15 +147,17 @@ window.APP_CONFIG = {
   },
 
   /* ------------------------------------------------------------------------
-   * 10. CERTIFICATE (DCAIS)
+   * 10. CERTIFICATE (PARTICIPATION)
    * --------------------------------------------------------------------- */
   certificate: {
-    code: 'DCAIS',
-    fullName: 'Digital Creativity & AI Skills Programme',
-    title: 'Certificate of Completion',
+    code: 'PART',
+    sealText: 'APS',
+    badgeLabel: 'Participation Certificate',
+    fullName: 'Student Digital Creativity Activities',
+    title: 'Certificate of Participation',
     validFrom: '2026-04-01',
     validTo: '2027-03-31',
-    statement: 'has successfully completed all three Adobe Express for Education creative activities (Make a Comic Strip, Generate an Image, and Animate a Character) under the Army Public School X Adobe Express for Education initiative.',
+    statement: 'has enthusiastically participated in the Army Public School X Adobe Express for Education creative activities (Make a Comic Strip, Generate an Image, and Animate a Character).',
     signatories: [
       { name: '', title: 'Principal' },
       { name: '', title: 'Programme Coordinator' },
@@ -187,7 +189,7 @@ window.APP_CONFIG = {
   classes: ['Class 3', 'Class 4', 'Class 5', 'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10', 'Class 11', 'Class 12'],
 
   /* ------------------------------------------------------------------------
-   * 13. STUDENT SECTION COPY & 3 ACTIVITIES (DCAIS PROGRAMME)
+   * 13. STUDENT SECTION COPY & 3 ACTIVITIES (PARTICIPATION PROGRAMME)
    * --------------------------------------------------------------------- */
   student: {
     login: {
@@ -202,14 +204,15 @@ window.APP_CONFIG = {
     activityProgram: {
       badge: '🎓 Student Activities',
       title: 'Earn Your',
-      titleAccent: 'DCAIS Certificate',
-      description: 'Hello, Army Public School students and teachers! Every classroom is full of stories, ideas and imagination. Now it’s your turn to bring them to life using Adobe Express. Jai Hind! Complete all three activities below, paste each creation link in its activity box, and click Get Certificate to download your certificate.',
-      statusPill: 'Complete all 3 activities below and submit your work to earn your official certificate',
+      titleAccent: 'Participation Certificate',
+      description: 'Hello, Army Public School students and teachers! Every classroom is full of stories, ideas and imagination. Now it’s your turn to bring them to life using Adobe Express. Jai Hind! Complete all three activities below, paste each creation link in its activity box, and click Get Certificate to download your participation certificate.',
+      statusPill: 'Complete all 3 activities below and submit your work to earn your participation certificate',
       detailsHeading: 'Army Public School X Adobe Express for Education — Student Details',
-      detailsSub: 'Please enter your details carefully — your name and school will appear on your certificate.',
+      detailsSub: 'Please enter your details carefully — your name and school will appear on your participation certificate.',
       schoolLabel: 'Name of the School (Army Public School, station/location)',
       gradeLabel: 'Class',
-      consentLabel: 'I agree that my name will be used for my certificate.',
+      sectionLabel: 'Section (Optional)',
+      consentLabel: 'I agree that my name will be used for my participation certificate.',
       getCertificateLabel: 'Get Certificate',
       activities: [
         {
