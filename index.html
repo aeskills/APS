@@ -47,28 +47,16 @@
   <!-- Google Analytics 4 (GA4) — Privacy-first K-12 configuration -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-BMN2251KGE" data-ga4-id="G-BMN2251KGE" data-ga4-configured="true"></script>
   <script>
-    (function () {
-      var defaultId = 'G-BMN2251KGE';
-      var id = (window.APP_CONFIG && window.APP_CONFIG.analytics && window.APP_CONFIG.analytics.ga4MeasurementId) || defaultId;
-      window.dataLayer = window.dataLayer || [];
-      window.gtag = function () { window.dataLayer.push(arguments); };
-      if (!/^G-[A-Z0-9]+$/i.test(id)) return;
-      if (id !== defaultId) {
-        var s = document.createElement('script');
-        s.async = true;
-        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
-        document.head.appendChild(s);
-      }
-      window.gtag('js', new Date());
-      window.gtag('config', id, {
-        send_page_view: false,           // page views are sent by the router
-        allow_google_signals: false,     // privacy-first for K-12 audiences
-        allow_ad_personalization_signals: false,
-        anonymize_ip: true,
-        transport_type: 'beacon'
-      });
-      window.__GA4_ID__ = id;
-    })();
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BMN2251KGE', {
+      send_page_view: false,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+      transport_type: 'beacon'
+    });
+    window.__GA4_ID__ = 'G-BMN2251KGE';
   </script>
 
   <script src="js/core.js" defer></script>
