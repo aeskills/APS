@@ -95,12 +95,13 @@ Both **"Get Your Student Credentials"** (`#/student/login`) and **"Get Your Teac
 
 1. Sign in to the Google account that should own the data, and create a new Google Sheet.
 2. Open **Extensions → Apps Script**.
-3. Replace the default code with the contents of **`apps-script/Code.gs`**.
-4. Click **Deploy → New deployment → Web app**:
+3. Replace the default code with the contents of **`apps-script/Code.gs`** and click **Save**.
+4. In the toolbar, choose **`setupSheet`** in the function drop-down and click **Run**. Authorise when Google asks (*Advanced → Go to project → Allow* if you see an "unverified app" warning). This creates the `Submissions` tab with the header row.
+5. Click **Deploy → New deployment → Web app**:
    - **Execute as:** Me
    - **Who has access:** Anyone
-5. Authorize the script when prompted and copy the **Web app URL** (ending in `/exec`).
-6. Paste that URL into `config.js` → `data.submissionWebAppUrl`.
+6. Copy the **Web app URL** (ending in `/exec`).
+7. Paste that URL into `config.js` → `data.submissionWebAppUrl`.
 
 On the first submission the script creates a `Submissions` tab with these columns:
 

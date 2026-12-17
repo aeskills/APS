@@ -7,11 +7,17 @@
  *  1. Sign in to the Google account you want to own the data (Chrome profile).
  *  2. Create a new Google Sheet (or open an existing one).
  *  3. Extensions > Apps Script. Delete the default code and paste this file.
- *  4. Click Save, then Deploy > New deployment > type "Web app":
+ *  4. Click Save (disk icon). In the toolbar, pick  setupSheet  in the function
+ *     drop-down and click Run. Authorise when Google asks. This creates the
+ *     "Submissions" tab with the header row (Timestamp first).
+ *  5. Click Deploy > New deployment > type "Web app":
  *       Execute as:      Me
  *       Who has access:  Anyone
- *  5. Click Deploy, authorise when asked, and copy the Web app URL (ends /exec).
- *  6. Paste that URL into APS/config.js > data.submissionWebAppUrl, then push.
+ *  6. Click Deploy, authorise if asked, and copy the Web app URL (ends /exec).
+ *  7. Paste that URL into APS/config.js > data.submissionWebAppUrl, then push.
+ *
+ *  Optional: run  testWrite  once to add a sample row and confirm everything works
+ *  (delete that row afterwards).
  *
  *  Using a standalone script instead of one bound to the Sheet?
  *  Put the Sheet ID in SPREADSHEET_ID below (the long id in the Sheet URL).
@@ -70,6 +76,23 @@ function jsonOut_(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * RUN THIS ONCE from the Apps Script editor (pick "setupSheet" in the toolbar
+ * function drop-down, then click Run). It creates the "Submissions" tab and the
+ * header row: Timestamp | Student Name | School | Class | Section | ...
+ * Safe to run again; it never deletes data.
+ */
+function setupSheet() {
+  var sheet = getSheet_();
+  var url = sheet.getParent().getUrl();
+  Logger.log('Sheet ready: "' + sheet.getName() + '" with ' + sheet.getLastColumn() + ' columns.');
+  Logger.log('Spreadsheet URL: ' + url);
+  try {
+    sheet.getParent().toast('Setup complete. Headers created in "' + sheet.getName() + '".', 'APS Submissions', 6);
+  } catch (e) { /* toast not available outside a bound sheet */ }
+  return url;
 }
 
 /** Health check: open the /exec URL in a browser to confirm it is live. */
