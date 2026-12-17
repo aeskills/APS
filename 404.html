@@ -10,10 +10,17 @@
   <link rel="stylesheet" href="css/styles.css">
   <script>
     /* If someone opens a deep path like /APS/student/activities (without #),
-       redirect smoothly into the SPA hash route /APS/#/student/activities. */
+       redirect smoothly into the SPA hash route /APS/#/student/activities.
+       Also normalize case variants of /getCredentials so direct loads never 404. */
     (function () {
-      var known = ['student/login', 'student/activities', 'student/app', 'educator/login', 'educator/cpd', 'educator/app', 'student', 'educator'];
       var path = window.location.pathname.replace(/\/+$/, '');
+      if (/\/getcredentials(\/.*)?$/i.test(path)) {
+        var idx = path.toLowerCase().lastIndexOf('/getcredentials');
+        var credBase = path.slice(0, idx) || '';
+        window.location.replace(credBase + '/getCredentials/');
+        return;
+      }
+      var known = ['student/login', 'student/activities', 'student/app', 'educator/login', 'educator/cpd', 'educator/app', 'student', 'educator'];
       for (var i = 0; i < known.length; i++) {
         var suffix = '/' + known[i];
         if (path.toLowerCase().endsWith(suffix)) {

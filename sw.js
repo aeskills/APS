@@ -3,7 +3,7 @@
    Network-first for HTML & config.js (so config updates go live immediately),
    stale-while-revalidate for local CSS, JS, and images.
    ========================================================================== */
-var CACHE_NAME = 'aps-express-v6';
+var CACHE_NAME = 'aps-express-v7';
 var PRECACHE = [
   './',
   './index.html',
@@ -47,6 +47,9 @@ self.addEventListener('fetch', function (event) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  // Never cache or intercept the confidential credentials page or its JSON datasets
+  if (/\/(getcredentials|data\/aps-credentials)(\/|$)/i.test(url.pathname)) return;
 
   var isFresh = req.mode === 'navigate' || /\/(index\.html|config\.js)$/i.test(url.pathname);
   if (isFresh) {
