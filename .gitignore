@@ -1,0 +1,2 @@
+# Keep raw source reference PDFs out of GitHub Pages deployment
+assets/*.pdf

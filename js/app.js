@@ -171,6 +171,9 @@
       if (announcer) announcer.textContent = pageTitle;
       navbar.update(section);
       APS.pageView(rawPath, pageTitle);
+      if (rawPath === '/student/login' || rawPath === '/educator/login') {
+        APS.track('login_page_view', { audience: section });
+      }
 
       /* Already on the same continuous stream and jumping to an in-page section */
       if (page === currentPage && page !== '*') {

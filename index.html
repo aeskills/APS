@@ -44,17 +44,21 @@
   <!-- Central configuration (edit this file to re-brand / clone the portal) -->
   <script src="config.js"></script>
 
-  <!-- Google Analytics 4: driven by APP_CONFIG.analytics.ga4MeasurementId -->
+  <!-- Google Analytics 4 (GA4) — Privacy-first K-12 configuration -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BMN2251KGE" data-ga4-id="G-BMN2251KGE" data-ga4-configured="true"></script>
   <script>
     (function () {
-      var id = (window.APP_CONFIG && window.APP_CONFIG.analytics && window.APP_CONFIG.analytics.ga4MeasurementId) || '';
+      var defaultId = 'G-BMN2251KGE';
+      var id = (window.APP_CONFIG && window.APP_CONFIG.analytics && window.APP_CONFIG.analytics.ga4MeasurementId) || defaultId;
       window.dataLayer = window.dataLayer || [];
       window.gtag = function () { window.dataLayer.push(arguments); };
       if (!/^G-[A-Z0-9]+$/i.test(id)) return;
-      var s = document.createElement('script');
-      s.async = true;
-      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
-      document.head.appendChild(s);
+      if (id !== defaultId) {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+        document.head.appendChild(s);
+      }
       window.gtag('js', new Date());
       window.gtag('config', id, {
         send_page_view: false,           // page views are sent by the router

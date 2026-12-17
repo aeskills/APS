@@ -213,10 +213,10 @@
           h('label', { for: 'dcais-student-name' }, 'Name of the Student', h('span', { class: 'req' }, '*')),
           h('div', { class: 'input-wrap' }, h('span', { class: 'input-icon' }, APS.icon('user', 16)), nameInput)),
         h('div', { class: 'field' },
-          h('label', { for: 'dcais-school-name' }, 'Name of the School', h('span', { class: 'req' }, '*')),
+          h('label', { for: 'dcais-school-name' }, prog.schoolLabel || 'Name of the School (Army Public School, station/location)', h('span', { class: 'req' }, '*')),
           h('div', { class: 'input-wrap' }, h('span', { class: 'input-icon' }, APS.icon('school', 16)), schoolInput)),
         h('div', { class: 'field' },
-          h('label', { for: 'dcais-grade' }, 'Grade / Class', h('span', { class: 'req' }, '*')),
+          h('label', { for: 'dcais-grade' }, prog.gradeLabel || 'Class', h('span', { class: 'req' }, '*')),
           gradeSelect),
         h('div', { class: 'field' },
           h('label', { for: 'dcais-section' }, 'Section'),
@@ -243,19 +243,107 @@
       getCertBtn.classList.toggle('is-ready', done === activities.length && activities.length > 0);
     }
 
+    function openImageLightbox(src, title, caption) {
+      APS.openModal({
+        eyebrow: 'Demo Preview',
+        title: title || 'Demo Creation',
+        size: 'lg',
+        content: [
+          h('div', { class: 'lightbox-frame' }, h('img', { src: src, alt: title || 'Demo preview', class: 'lightbox-img' })),
+          caption ? h('p', { style: { marginTop: '.75rem', marginBottom: 0, fontSize: '.9rem', color: 'var(--aps-text-muted)' } }, caption) : null
+        ]
+      });
+    }
+
     function openTutorialModal(act) {
+      var videoUrl = (act.tutorialVideoKey && C.videos && C.videos[act.tutorialVideoKey]) || (C.videos && C.videos.activity1Tutorial) || '';
+      var vid = APS.youtubeId(videoUrl);
+      var body = vid
+        ? h('div', { class: 'video-player-box' },
+            h('div', { class: 'video-frame' },
+              h('iframe', {
+                src: 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(vid) + '?autoplay=1&rel=0&modestbranding=1',
+                title: act.title + ' — Video Guide',
+                allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',
+                allowfullscreen: true
+              })))
+        : APS.VideoCard({
+            url: videoUrl,
+            posterArt: 'video',
+            title: act.title + ' Tutorial',
+            placeholderTitle: 'Tutorial video coming soon',
+            placeholderSub: 'A step-by-step video walkthrough for this activity will appear here shortly.'
+          });
+
       APS.openModal({
         eyebrow: 'Video Guide',
-        title: act.title + ' — Video Tutorial',
+        title: act.title + ' — Video Guide',
         size: 'lg',
-        content: APS.VideoCard({
-          url: C.videos && C.videos.activity1Tutorial,
-          posterArt: act.demoArt || 'video',
-          title: act.title + ' Tutorial',
-          placeholderTitle: 'Tutorial video coming soon',
-          placeholderSub: 'A step-by-step video walkthrough for this activity will appear here shortly.'
-        })
+        content: body
       });
+    }
+
+    function renderDemoPanel(act) {
+      var demo = act.demo || {};
+      var badge = h('span', { class: 'pill pill-navy', style: { alignSelf: 'flex-start' } },
+        APS.icon('sparkles', 13), demo.badge || act.demoBadge || 'Demo Creation');
+      var mediaEl;
+
+      if (demo.type === 'image' && demo.image) {
+        mediaEl = h('button', {
+          type: 'button',
+          class: 'demo-media-btn',
+          'aria-label': 'Enlarge ' + (demo.alt || act.title),
+          onClick: function () { openImageLightbox(demo.image, act.title + ' — Demo', demo.captionText || ''); }
+        },
+          h('img', { src: demo.image, alt: demo.alt || act.title }),
+          h('span', { class: 'demo-zoom-pill', 'aria-hidden': 'true' }, APS.icon('zoom-in', 14), 'Enlarge'));
+      } else if (demo.type === 'collage' && Array.isArray(demo.images) && demo.images.length) {
+        mediaEl = h('div', { class: 'demo-collage-grid', role: 'group', 'aria-label': '4 generated image demos' },
+          demo.images.map(function (im, i) {
+            return h('button', {
+              type: 'button',
+              class: 'demo-collage-tile',
+              'aria-label': 'Enlarge ' + (im.alt || ('Generated image ' + (i + 1))),
+              onClick: function () { openImageLightbox(im.src, 'Generated Image Demo ' + (i + 1), im.alt || ''); }
+            },
+              h('img', { src: im.src, alt: im.alt || ('Generated demo ' + (i + 1)) }),
+              h('span', { class: 'collage-zoom', 'aria-hidden': 'true' }, APS.icon('zoom-in', 13)));
+          }));
+      } else if (demo.type === 'video' && demo.poster) {
+        var demoVidUrl = (demo.videoKey && C.videos && C.videos[demo.videoKey]) || demo.videoUrl || '';
+        var demoVidId = APS.youtubeId(demoVidUrl);
+        if (demoVidId) {
+          mediaEl = APS.VideoCard({ url: demoVidUrl, title: demo.overlayTitle || act.title, badge: 'Demo Video' });
+        } else {
+          mediaEl = h('button', {
+            type: 'button',
+            class: 'demo-video-poster',
+            'aria-label': 'View ' + (demo.overlayTitle || act.title) + ' studio preview',
+            onClick: function () { openImageLightbox(demo.poster, demo.overlayTitle || 'Animate a Character on Adobe Express', demo.captionText || ''); }
+          },
+            h('img', { src: demo.poster, alt: demo.alt || act.title }),
+            h('span', { class: 'demo-video-scrim', 'aria-hidden': 'true' }),
+            h('span', { class: 'demo-video-play', 'aria-hidden': 'true' }, APS.icon('play', 22)),
+            h('span', { class: 'demo-video-caption' },
+              h('strong', null, demo.overlayTitle || 'Animate a Character'),
+              h('span', null, demo.overlaySub || 'Your voice · Your character · Under 30 seconds')));
+        }
+      } else {
+        mediaEl = h('div', { class: 'demo-art-frame' }, APS.art(act.demoArt || 'comic'));
+      }
+
+      var captionText = demo.captionText || act.demoPromptText || '';
+      var captionLabel = demo.captionLabel || act.demoPromptLabel || '';
+
+      return h('aside', { class: 'activity-demo-panel', 'aria-label': act.title + ' demo preview' },
+        badge,
+        mediaEl,
+        captionText
+          ? h('div', { class: 'demo-prompt-note' },
+              captionLabel ? h('strong', null, captionLabel) : null,
+              h('span', null, captionText))
+          : null);
     }
 
     var activityCards = activities.map(function (act, idx) {
@@ -367,14 +455,7 @@
         : null;
 
       /* Demo Panel (right column) */
-      var demoCol = h('aside', { class: 'activity-demo-panel', 'aria-label': act.title + ' demo preview' },
-        h('span', { class: 'pill pill-navy', style: { alignSelf: 'flex-start' } }, APS.icon('sparkles', 13), act.demoBadge || 'Demo Creation'),
-        h('div', { class: 'demo-art-frame' }, APS.art(act.demoArt || 'comic')),
-        act.demoPromptText
-          ? h('div', { class: 'demo-prompt-note' },
-              h('strong', null, act.demoPromptLabel || 'Prompt used for this demo: '),
-              h('span', null, act.demoPromptText))
-          : null);
+      var demoCol = renderDemoPanel(act);
 
       /* Activity CTA Row */
       var ctaRow = h('div', { class: 'activity-cta-row' },
