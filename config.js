@@ -139,7 +139,7 @@ window.APP_CONFIG = {
   data: {
     studentCredentialsUrl: '',
     teacherCredentialsUrl: '',
-    submissionWebAppUrl: '',
+    submissionWebAppUrl: 'https://script.google.com/macros/s/AKfycbzfh9emA0TImjWGWGE7mUyscwmMDIB7xMNlI4zpPMAT-3HsQspJe2NzNcfJ6JXCQq8v/exec',
     lookupRateLimit: { max: 10, windowMinutes: 10 },
   },
   credentials: {
