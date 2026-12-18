@@ -3,7 +3,7 @@
    Network-first for HTML & config.js (so config updates go live immediately),
    stale-while-revalidate for local CSS, JS, and images.
    ========================================================================== */
-var CACHE_NAME = 'aps-express-v7';
+var CACHE_NAME = 'aps-express-v8';
 var PRECACHE = [
   './',
   './index.html',
@@ -20,6 +20,7 @@ var PRECACHE = [
   './manifest.webmanifest',
   './assets/img/emblem.svg',
   './assets/img/backdrop-pattern.svg',
+  './assets/img/cpd-training-thumb.jpg',
   './assets/icons/favicon.svg',
   './assets/qr/android-qr.svg',
   './assets/qr/ios-qr.svg',

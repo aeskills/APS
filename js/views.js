@@ -707,8 +707,16 @@
   function renderEducatorCpdSection() {
     var cfg = (C.educator && C.educator.cpd) || {};
     var cpdUrl = (C.links && C.links.cpdTemplate) || 'https://aeskills.github.io/CPD/?/aps';
-    var cpdCertUrl = (C.links && C.links.cpdCertificatePortal) || 'https://aeskills.github.io/CPD-Certificate/';
     var tags = Array.isArray(cfg.cardTags) ? cfg.cardTags : [];
+
+    var thumbMedia = cfg.thumbImage
+      ? h('img', {
+          src: cfg.thumbImage,
+          alt: cfg.thumbAlt || 'Continuous Professional Development (CPD) training portal preview',
+          loading: 'lazy',
+          decoding: 'async'
+        })
+      : APS.art('cpd');
 
     return h('section', { class: 'stream-section', id: 'teacher-cpd', 'aria-labelledby': 'educator-cpd-heading' },
       h('div', { class: 'container stack-lg' },
@@ -716,10 +724,14 @@
           h('span', { class: 'eyebrow' }, APS.icon('presentation', 13), cfg.badge || 'Professional Development'),
           h('h2', { id: 'educator-cpd-heading', class: 'section-title' }, cfg.title || 'Teacher Training / CPD'),
           h('p', { class: 'section-lead' }, cfg.description || '')),
-        h('article', { class: 'feature-card reveal' },
-          h('div', { class: 'thumb' },
+        h('article', { class: 'feature-card cpd-feature-card reveal' },
+          h('a', Object.assign({
+            class: 'thumb cpd-thumb',
+            'aria-label': 'Open Army Public School CPD Portal',
+            onClick: function () { APS.track('cpd_portal_click', { destination: cpdUrl, location: 'thumbnail' }); }
+          }, APS.linkAttrs(cpdUrl)),
             h('span', { class: 'thumb-chip' }, cfg.cardBadge || 'For APS Teachers'),
-            APS.art('cpd')),
+            h('div', { class: 'cpd-thumb-frame' }, thumbMedia)),
           h('div', { class: 'feature-body' },
             h('h3', null, cfg.cardTitle || 'Elevate your teaching practice at Army Public School with structured, certified CPD learning.'),
             h('p', null, cfg.cardDescription || ''),
@@ -729,12 +741,90 @@
             h('div', { class: 'showcase-actions', style: { marginTop: '.5rem' } },
               h('a', Object.assign({
                 class: 'btn btn-olive btn-lg',
-                onClick: function () { APS.track('cpd_portal_click', { destination: cpdUrl }); }
-              }, APS.linkAttrs(cpdUrl)), cfg.cpdButtonLabel || 'Open APS CPD Portal', APS.icon('external', 16)),
-              h('a', Object.assign({
-                class: 'btn btn-gold btn-lg',
-                onClick: function () { APS.track('cpd_certificate_click', { destination: cpdCertUrl }); }
-              }, APS.linkAttrs(cpdCertUrl)), APS.icon('award', 17), cfg.certButtonLabel || 'CPD Certificate Portal', APS.icon('external', 15)))))));
+                onClick: function () { APS.track('cpd_portal_click', { destination: cpdUrl, location: 'button' }); }
+              }, APS.linkAttrs(cpdUrl)), cfg.cpdButtonLabel || 'Open APS CPD Portal', APS.icon('external', 16)))))));
+  }
+
+  /* ------------------------------------ Educator: CPD Quick Certificate Guide */
+  function renderEducatorCpdQuickGuideSection() {
+    var cfg = (C.educator && C.educator.cpdQuickGuide) || {};
+    var cpdCertUrl = (C.links && C.links.cpdCertificatePortal) || 'https://aeskills.github.io/CPD-Certificate/';
+    var chips = Array.isArray(cfg.chips) && cfg.chips.length
+      ? cfg.chips
+      : ['⚡ Automated Quick Guide', '⏱️ Certificate in 1 Minute', '🎨 Tutorials & Remixable Templates', '📜 Instant Download'];
+
+    var previewMock = h('div', { class: 'cpd-mock', 'aria-hidden': 'true' },
+      h('div', { class: 'cpd-mock-bar' },
+        h('div', { class: 'cpd-mock-brand' },
+          h('span', { class: 'cpd-mock-logo' }, 'CPD'),
+          h('div', { class: 'cpd-mock-brand-txt' },
+            h('strong', null, 'CPD Certificate Portal'),
+            h('span', null, 'Adobe Express for Education'))),
+        h('span', { class: 'cpd-mock-instant' },
+          h('span', { class: 'cpd-mock-dot' }),
+          'INSTANT · UNDER 1 MIN')),
+
+      h('div', { class: 'cpd-mock-body' },
+        h('div', { class: 'cpd-mock-hero' },
+          h('div', { class: 'cpd-mock-hero-title' },
+            'Earn ',
+            h('span', { class: 'cpd-mock-hero-accent' }, 'CPD Certificate')),
+          h('div', { class: 'cpd-mock-hero-sub' },
+            'Automated quick guide for teachers — watch, remix, paste your link & download instantly')),
+
+        h('div', { class: 'cpd-mock-inner' },
+          h('div', { class: 'cpd-mock-steps-col' },
+            h('div', { class: 'cpd-mock-inner-head' },
+              h('span', { class: 'cpd-mock-book' }, APS.icon('book-open', 12)),
+              h('strong', null, 'CPD Quick Access Guide for Teachers')),
+            h('div', { class: 'cpd-mock-flow-box' },
+              h('div', { class: 'cpd-mock-flow-label' }, 'Everything you need for CPD certification in one automated flow:'),
+              h('div', { class: 'cpd-mock-flow-pills' },
+                h('span', { class: 'mpill mpill-navy' }, 'Tutorial Videos'),
+                h('span', { class: 'mpill mpill-olive' }, 'Remixable Templates'),
+                h('span', { class: 'mpill mpill-navy' }, '1-Click Submission'),
+                h('span', { class: 'mpill mpill-gold' }, 'Instant Certificate'))),
+            h('div', { class: 'cpd-mock-steps-title' }, 'Step-by-Step Automated Certification'),
+            h('ul', { class: 'cpd-mock-steps-list' },
+              h('li', null, h('span', { class: 'mstep-num' }, '1'), h('span', null, h('strong', null, 'Watch the CPD Tutorial'), ' — Quick guided video walkthrough')),
+              h('li', null, h('span', { class: 'mstep-num' }, '2'), h('span', null, h('strong', null, 'Remix the Template'), ' — Customise directly in Adobe Express')),
+              h('li', null, h('span', { class: 'mstep-num' }, '3'), h('span', null, h('strong', null, 'Paste Shareable Link'), ' — Instant automated verification')),
+              h('li', { class: 'is-done' }, h('span', { class: 'mstep-num is-check' }, APS.icon('check', 10)), h('span', null, h('strong', null, 'Download CPD Certificate'), ' — Ready in under 60 seconds')))),
+
+          h('div', { class: 'cpd-mock-cert-col' },
+            h('div', { class: 'cpd-mock-cert-frame' },
+              h('span', { class: 'cpd-mock-cert-pill' }, 'OFFICIAL CPD'),
+              h('div', { class: 'cpd-mock-cert-title' }, 'Certificate'),
+              h('div', { class: 'cpd-mock-cert-sub' }, 'of Professional Development'),
+              h('div', { class: 'cpd-mock-cert-line' }),
+              h('div', { class: 'cpd-mock-cert-line is-short' }),
+              h('span', { class: 'cpd-mock-cert-medal' }, APS.icon('star', 14))),
+            h('span', { class: 'cpd-mock-cert-cta' }, 'Avail Certificate Now →')))));
+
+    return h('section', { class: 'stream-section', id: 'cpd-quick-guide', 'aria-labelledby': 'educator-cpd-cert-heading' },
+      h('div', { class: 'container stack-lg' },
+        h('div', { class: 'stream-section-header reveal' },
+          h('span', { class: 'cpd-guide-eyebrow' }, cfg.badge || '⚡ Automated Quick Guide'),
+          h('h2', { id: 'educator-cpd-cert-heading', class: 'section-title' }, cfg.title || 'CPD Quick Certificate Guide'),
+          h('p', { class: 'section-lead' }, cfg.subtitle || '')),
+
+        h('a', Object.assign({
+          class: 'cpd-guide-card reveal',
+          'aria-label': (cfg.ctaLabel || 'Open CPD Quick Certificate Guide') + ' — opens CPD Certificate Portal in a new tab',
+          onClick: function () {
+            APS.track('cpd_certificate_click', { destination: cpdCertUrl, location: 'quick_guide_card' });
+          }
+        }, APS.linkAttrs(cpdCertUrl)),
+          h('div', { class: 'cpd-guide-visual' }, previewMock),
+          h('div', { class: 'cpd-guide-content' },
+            h('span', { class: 'cpd-guide-card-pill' }, cfg.cardPill || '⚡ Avail in Under 1 Minute'),
+            h('h3', { class: 'cpd-guide-card-title' }, cfg.cardTitle || 'Avail Your Official CPD Certificate Within a Minute'),
+            h('p', { class: 'cpd-guide-card-desc' }, cfg.cardDescription || ''),
+            h('div', { class: 'cpd-guide-chips' },
+              chips.map(function (c) { return h('span', { class: 'cpd-guide-chip' }, c); })),
+            h('span', { class: 'btn btn-gold btn-lg cpd-guide-cta' },
+              h('span', null, cfg.ctaLabel || 'Open CPD Quick Certificate Guide'),
+              APS.icon('external', 16))))));
   }
 
   /* --------------------------------------------------- Complete Page Streams */
@@ -761,6 +851,8 @@
       renderEducatorSignUpSection(),
       h('div', { class: 'container' }, h('div', { class: 'stream-divider', 'aria-hidden': 'true' })),
       renderEducatorCpdSection(),
+      h('div', { class: 'container' }, h('div', { class: 'stream-divider', 'aria-hidden': 'true' })),
+      renderEducatorCpdQuickGuideSection(),
       h('div', { class: 'container' }, h('div', { class: 'stream-divider', 'aria-hidden': 'true' })),
       renderDownloadAppSection('educator'));
 
